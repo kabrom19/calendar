@@ -5,15 +5,521 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Портал мероприятий — ЮОГУ им. А.А. Тибилова</title>
   <meta name="description" content="Календарь мероприятий университета по месяцам с фильтром по факультетам.">
-  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&family=PT+Serif:wght@400;700&display=swap">
-  <link rel="stylesheet" href="css/base.css">
-  <link rel="stylesheet" href="css/layout.css">
-  <link rel="stylesheet" href="css/components.css">
-  <link rel="stylesheet" href="css/pages.css">
-  <link rel="stylesheet" href="css/print.css" media="print">
+  <style>
+/*
+ * base.css — дизайн-токены (цвета, шрифты, отступы), сброс стилей, типографика.
+ *
+ * ЧТОБЫ ПОМЕНЯТЬ ЦВЕТА ВСЕГО САЙТА, отредактируйте переменные в блоке :root ниже.
+ * Если у университета есть фирменные цвета (брендбук), подставьте их сюда.
+ */
+:root {
+  /* Основной цвет (шапка, кнопки, заголовки) */
+  --c-primary: #14315e;
+  --c-primary-dark: #0c2147;
+  --c-primary-light: #24508f;
+  --c-primary-tint: #e8edf6;
+
+  /* Акцентный цвет (золотой): подчёркивания, главная кнопка на тёмном фоне */
+  --c-accent: #b8892a;
+  --c-accent-dark: #8c6717;
+  --c-accent-light: #e4c677;
+  --c-accent-tint: #f8f1de;
+
+  /* Нейтральные */
+  --c-bg: #f4f5f8;
+  --c-surface: #ffffff;
+  --c-text: #1a2233;
+  --c-muted: #566074;
+  --c-line: #dbe0ea;
+
+  /* Состояния */
+  --c-ok: #1c7c3e;      --c-ok-tint: #e6f4ea;
+  --c-warn: #8a5300;    --c-warn-tint: #fff3dc;
+  --c-danger: #b3261e;  --c-danger-tint: #fdecea;
+
+  /* Шрифты: заголовки с засечками (академический стиль), текст — без засечек */
+  --font-body: 'PT Sans', 'Segoe UI', system-ui, -apple-system, Arial, sans-serif;
+  --font-head: 'PT Serif', Georgia, 'Times New Roman', serif;
+
+  /* Скругления и тени */
+  --radius-s: 6px;
+  --radius: 10px;
+  --radius-l: 16px;
+  --shadow-s: 0 1px 2px rgba(15, 30, 60, .06);
+  --shadow: 0 1px 3px rgba(15, 30, 60, .07), 0 8px 24px rgba(15, 30, 60, .07);
+  --shadow-l: 0 2px 4px rgba(15, 30, 60, .08), 0 16px 40px rgba(15, 30, 60, .14);
+
+  --container: 1200px;
+  --gutter: 20px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-body);
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--c-text);
+  background: var(--c-bg);
+}
+main { flex: 1; outline: none; }
+
+h1, h2, h3, h4 { font-family: var(--font-head); font-weight: 700; line-height: 1.25; color: var(--c-primary); margin: 0 0 .5em; }
+h1 { font-size: clamp(1.8rem, 1.2rem + 2.4vw, 2.7rem); }
+h2 { font-size: clamp(1.35rem, 1.1rem + 1vw, 1.8rem); }
+h3 { font-size: 1.15rem; }
+p { margin: 0 0 .8em; }
+a { color: var(--c-primary-light); }
+a:hover { color: var(--c-primary); }
+img, svg { max-width: 100%; }
+code { font-size: .9em; background: var(--c-primary-tint); padding: 1px 6px; border-radius: 4px; }
+
+:focus-visible { outline: 3px solid #6f9bff; outline-offset: 2px; border-radius: 4px; }
+
+.container { width: 100%; max-width: var(--container); margin: 0 auto; padding-left: var(--gutter); padding-right: var(--gutter); }
+.muted { color: var(--c-muted); }
+.hint { color: var(--c-muted); font-size: .88rem; margin: 14px 0 0; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.skip-link { position: absolute; left: -999px; top: 8px; background: #000; color: #fff; padding: 8px 14px; border-radius: var(--radius-s); z-index: 1000; }
+.skip-link:focus { left: 8px; color: #fff; }
+[hidden] { display: none !important; }
+
+</style>
+<style>img[src$="logo.svg"]{display:none}</style>
+  <style>
+/*
+ * layout.css — каркас страницы: верхняя полоса, шапка с меню, заголовок страницы,
+ * разделы, подвал, сетки.
+ */
+
+/* ---------- Верхняя полоса ---------- */
+.topbar { background: var(--c-primary-dark); color: #c5d0e4; font-size: .82rem; }
+.topbar-inner { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-top: 7px; padding-bottom: 7px; }
+.topbar a { color: var(--c-accent-light); text-decoration: none; white-space: nowrap; }
+.topbar a:hover { text-decoration: underline; color: #fff; }
+
+/* ---------- Шапка ---------- */
+.site-header { background: var(--c-surface); border-bottom: 3px solid var(--c-accent); position: sticky; top: 0; z-index: 50; box-shadow: var(--shadow-s); }
+.header-inner { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 78px; }
+
+.brand { display: flex; align-items: center; gap: 14px; text-decoration: none; color: var(--c-primary); min-width: 0; }
+.brand-logo { flex: none; width: 54px; height: 54px; }
+.brand-text { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
+.brand-uni { font-size: .8rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--c-muted); }
+.brand-title { font-family: var(--font-head); font-size: 1.45rem; font-weight: 700; color: var(--c-primary); }
+
+.main-nav { display: flex; gap: 2px; }
+.main-nav a {
+  position: relative; padding: 10px 14px; text-decoration: none; color: var(--c-text);
+  font-weight: 700; font-size: .98rem; border-radius: var(--radius-s);
+}
+.main-nav a:hover { background: var(--c-primary-tint); color: var(--c-primary); }
+.main-nav a.active { color: var(--c-primary); }
+.main-nav a.active::after { content: ''; position: absolute; left: 14px; right: 14px; bottom: 2px; height: 3px; background: var(--c-accent); border-radius: 2px; }
+
+.nav-toggle { display: none; width: 46px; height: 46px; border: 1px solid var(--c-line); background: var(--c-surface); border-radius: var(--radius-s); cursor: pointer; padding: 0; flex-direction: column; align-items: center; justify-content: center; gap: 5px; }
+.nav-toggle i { display: block; width: 22px; height: 2px; background: var(--c-primary); border-radius: 2px; transition: transform .2s, opacity .2s; }
+.nav-open .nav-toggle i:nth-of-type(1) { transform: translateY(7px) rotate(45deg); }
+.nav-open .nav-toggle i:nth-of-type(2) { opacity: 0; }
+.nav-open .nav-toggle i:nth-of-type(3) { transform: translateY(-7px) rotate(-45deg); }
+
+/* ---------- Заголовок внутренней страницы ---------- */
+.page-head {
+  color: #fff;
+  background:
+    radial-gradient(1200px 300px at 85% -40%, rgba(228, 198, 119, .22), transparent 60%),
+    linear-gradient(135deg, var(--c-primary-dark), var(--c-primary) 70%, var(--c-primary-light));
+  padding: 30px 0 34px;
+}
+.page-head h1 { color: #fff; margin-bottom: .25em; }
+.page-head p { color: #d3dcee; margin: 0; max-width: 720px; font-size: 1.05rem; }
+.breadcrumbs { display: flex; flex-wrap: wrap; gap: 8px; font-size: .88rem; margin-bottom: 14px; color: #b7c4de; }
+.breadcrumbs a { color: #d3dcee; text-decoration: none; }
+.breadcrumbs a:hover { color: #fff; text-decoration: underline; }
+.breadcrumbs span::before { content: '›'; margin-right: 8px; color: #8fa2c6; }
+
+/* ---------- Разделы ---------- */
+.section { padding-top: 36px; padding-bottom: 44px; }
+.section-alt { background: var(--c-surface); border-top: 1px solid var(--c-line); border-bottom: 1px solid var(--c-line); padding: 40px 0 44px; }
+.section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+.section-head h2 { margin: 0; position: relative; padding-bottom: 12px; }
+.section-head h2::after { content: ''; position: absolute; left: 0; bottom: 0; width: 56px; height: 3px; background: var(--c-accent); border-radius: 2px; }
+.link-more { font-weight: 700; text-decoration: none; }
+.link-more:hover { text-decoration: underline; }
+
+/* ---------- Сетки ---------- */
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.events-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; }
+
+/* ---------- Подвал ---------- */
+.site-footer { background: var(--c-primary-dark); color: #c5d0e4; margin-top: auto; border-top: 4px solid var(--c-accent); }
+.footer-grid { display: grid; grid-template-columns: 1.4fr 1fr 1.4fr; gap: 36px; padding-top: 38px; padding-bottom: 30px; }
+.footer-title { font-family: var(--font-head); font-size: 1.05rem; color: #fff; margin-bottom: 12px; }
+.footer-grid p { font-size: .95rem; margin: 0; }
+.footer-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: .95rem; }
+.footer-list a, .footer-grid a { color: var(--c-accent-light); text-decoration: none; }
+.footer-list a:hover { color: #fff; text-decoration: underline; }
+.footer-bottom { border-top: 1px solid rgba(255, 255, 255, .12); padding: 14px 0; font-size: .85rem; color: #9fb0cf; }
+
+/* ---------- Адаптив ---------- */
+@media (max-width: 900px) {
+  .grid-3 { grid-template-columns: 1fr; }
+  .footer-grid { grid-template-columns: 1fr; gap: 24px; }
+
+  .nav-toggle { display: flex; }
+  .header-inner { flex-wrap: wrap; min-height: 68px; }
+  .main-nav { display: none; flex-direction: column; width: 100%; padding: 6px 0 14px; border-top: 1px solid var(--c-line); }
+  .nav-open .main-nav { display: flex; }
+  .main-nav a { padding: 12px 10px; }
+  .main-nav a.active::after { left: 10px; right: auto; width: 36px; bottom: 6px; }
+  .brand-title { font-size: 1.2rem; }
+  .topbar-inner span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+@media (max-width: 640px) {
+  :root { --gutter: 16px; }
+  .grid-2 { grid-template-columns: 1fr; }
+  .events-grid { grid-template-columns: 1fr; }
+  .topbar a { display: none; }
+  .brand-uni { font-size: .7rem; }
+}
+
+</style>
+  <style>
+/*
+ * components.css — повторно используемые элементы интерфейса:
+ * кнопки, поля форм, карточки событий, чипы, метки, таблицы, окна, уведомления.
+ */
+
+/* ---------- Кнопки ---------- */
+.btn {
+  appearance: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 11px 20px; border: 1.5px solid transparent; border-radius: var(--radius-s);
+  font: inherit; font-weight: 700; font-size: .98rem; line-height: 1.2; text-decoration: none;
+  cursor: pointer; transition: background .15s, border-color .15s, color .15s, box-shadow .15s;
+}
+.btn-primary { background: var(--c-primary); color: #fff; }
+.btn-primary:hover { background: var(--c-primary-light); color: #fff; }
+.btn-accent { background: var(--c-accent); color: #fff; }
+.btn-accent:hover { background: var(--c-accent-dark); color: #fff; }
+.btn-ghost { background: var(--c-surface); color: var(--c-primary); border-color: var(--c-line); }
+.btn-ghost:hover { border-color: var(--c-primary-light); background: var(--c-primary-tint); color: var(--c-primary); }
+.btn-outline-light { background: transparent; color: #fff; border-color: rgba(255, 255, 255, .55); }
+.btn-outline-light:hover { background: rgba(255, 255, 255, .12); border-color: #fff; color: #fff; }
+.btn-danger { background: var(--c-surface); color: var(--c-danger); border-color: #efc3bf; }
+.btn-danger:hover { background: var(--c-danger-tint); color: var(--c-danger); }
+.btn-sm { padding: 7px 13px; font-size: .88rem; }
+.btn-lg { padding: 14px 26px; font-size: 1.05rem; }
+.btn:disabled { opacity: .55; cursor: not-allowed; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+
+/* ---------- Формы ---------- */
+.field { margin-bottom: 16px; }
+label { display: block; font-weight: 700; font-size: .92rem; margin-bottom: 5px; color: var(--c-text); }
+input[type=text], input[type=email], input[type=tel], input[type=date], input[type=time],
+input[type=number], input[type=password], input[type=search], select, textarea {
+  width: 100%; padding: 11px 13px; border: 1.5px solid var(--c-line); border-radius: var(--radius-s);
+  font: inherit; color: var(--c-text); background: #fff; transition: border-color .15s, box-shadow .15s;
+}
+input:hover, select:hover, textarea:hover { border-color: #b8c2d6; }
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--c-primary-light); box-shadow: 0 0 0 3px rgba(36, 80, 143, .18); }
+textarea { min-height: 100px; resize: vertical; }
+.check { display: flex; align-items: flex-start; gap: 10px; font-weight: 400; cursor: pointer; margin: 0; }
+.check input { margin-top: 5px; width: 17px; height: 17px; accent-color: var(--c-primary); flex: none; }
+.field .error { color: var(--c-danger); font-size: .86rem; margin-top: 4px; }
+.field.invalid input, .field.invalid select, .field.invalid textarea { border-color: var(--c-danger); background: #fffafa; }
+
+/* ---------- Панели и карточки ---------- */
+.panel { background: var(--c-surface); border: 1px solid var(--c-line); border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow-s); margin-bottom: 22px; }
+.panel h2 { font-size: 1.3rem; }
+.form-narrow { max-width: 520px; }
+
+/* Карточка мероприятия */
+.event-card {
+  --accent: var(--c-primary);
+  display: grid; grid-template-columns: auto 1fr; grid-template-rows: 1fr auto; gap: 6px 16px; text-align: left; width: 100%;
+  font: inherit; color: inherit; cursor: pointer;
+  background: var(--c-surface); border: 1px solid var(--c-line); border-top: 4px solid var(--accent);
+  border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow-s);
+  transition: transform .15s, box-shadow .15s, border-color .15s;
+}
+.event-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); border-color: #c3cde0; border-top-color: var(--accent); }
+.event-date { grid-row: 1; width: 60px; text-align: center; background: var(--c-primary-tint); color: var(--c-primary); border-radius: var(--radius-s); padding: 7px 0 6px; line-height: 1.05; align-self: start; }
+.event-date b { display: block; font-family: var(--font-head); font-size: 1.7rem; }
+.event-date span { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+.event-main { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.event-title { font-family: var(--font-head); font-weight: 700; font-size: 1.08rem; line-height: 1.3; color: var(--c-primary); }
+.event-meta { color: var(--c-muted); font-size: .9rem; }
+.event-card .seats { grid-column: 1 / -1; margin-top: 8px; }
+
+/* Метки */
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 4px; }
+.tag { display: inline-flex; align-items: center; gap: 6px; font-size: .78rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: #eef1f7; color: #3d485e; }
+.tag-muted { background: #e8e9ee; color: #6a7387; }
+.dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: none; }
+
+/* Шкала свободных мест */
+.seats-bar { height: 7px; border-radius: 99px; background: #e5e9f2; overflow: hidden; }
+.seats-bar i { display: block; height: 100%; background: var(--c-ok); border-radius: 99px; }
+.seats-bar i.low { background: #d98a00; }
+.seats-bar i.full { background: var(--c-danger); }
+.seats-text { display: flex; justify-content: space-between; margin-top: 5px; font-size: .84rem; color: var(--c-muted); }
+
+/* Чипы выбора факультета */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  display: inline-flex; align-items: center; gap: 8px; padding: 7px 15px; border: 1.5px solid var(--c-line);
+  border-radius: 999px; background: var(--c-surface); color: var(--c-text); font: inherit; font-size: .9rem; cursor: pointer;
+  transition: border-color .15s, background .15s, color .15s;
+}
+.chip:hover { border-color: var(--c-primary-light); background: var(--c-primary-tint); }
+.chip[aria-pressed=true] { background: var(--c-primary); border-color: var(--c-primary); color: #fff; }
+
+/* Пустое состояние */
+.empty { grid-column: 1 / -1; text-align: center; padding: 48px 20px; background: var(--c-surface); border: 1px dashed #c3cde0; border-radius: var(--radius); color: var(--c-muted); }
+.empty h3 { color: var(--c-text); }
+
+/* Уведомления внутри страницы */
+.alert { padding: 13px 15px; border-radius: var(--radius-s); border-left: 4px solid; margin-bottom: 14px; font-size: .96rem; }
+.alert-ok { background: var(--c-ok-tint); border-color: var(--c-ok); color: #134d28; }
+.alert-warn { background: var(--c-warn-tint); border-color: #d98a00; color: #5f3900; }
+.alert-error { background: var(--c-danger-tint); border-color: var(--c-danger); color: #7a1a15; }
+
+/* ---------- Таблицы ---------- */
+.table-card { background: var(--c-surface); border: 1px solid var(--c-line); border-radius: var(--radius); box-shadow: var(--shadow-s); overflow: hidden; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--c-line); vertical-align: top; }
+th { font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; color: var(--c-muted); background: #f6f7fb; white-space: nowrap; }
+tbody tr:last-child td { border-bottom: 0; }
+tbody tr:hover td { background: #fafbfe; }
+td.actions { white-space: nowrap; }
+td.actions .btn + .btn { margin-left: 6px; }
+
+/* ---------- Модальное окно ---------- */
+.modal {
+  border: 0; padding: 0; width: min(700px, calc(100vw - 24px)); max-height: calc(100vh - 32px);
+  border-radius: var(--radius-l); box-shadow: var(--shadow-l); background: var(--c-surface); color: var(--c-text);
+}
+.modal::backdrop { background: rgba(10, 20, 45, .6); backdrop-filter: blur(2px); }
+.modal-body { position: relative; padding: 28px; overflow-y: auto; max-height: calc(100vh - 32px); }
+.modal-close { position: absolute; top: 14px; right: 14px; width: 38px; height: 38px; border: 0; border-radius: 50%; background: #eef1f7; color: var(--c-text); font-size: 1.4rem; line-height: 1; cursor: pointer; }
+.modal-close:hover { background: #dde3ef; }
+.modal-title { padding-right: 44px; margin-bottom: 10px; }
+.modal-subtitle { margin-bottom: 12px; }
+.detail-list { margin: 14px 0; display: grid; gap: 8px; }
+.detail-list > div { display: grid; grid-template-columns: 120px 1fr; gap: 12px; }
+.detail-list dt { color: var(--c-muted); font-weight: 700; font-size: .92rem; }
+.detail-list dd { margin: 0; }
+.divider { border: 0; border-top: 1px solid var(--c-line); margin: 20px 0; }
+
+/* ---------- Всплывающее уведомление ---------- */
+.toast {
+  position: fixed; left: 50%; bottom: 26px; transform: translate(-50%, 30px); z-index: 2000;
+  background: var(--c-primary-dark); color: #fff; padding: 13px 22px; border-radius: var(--radius);
+  box-shadow: var(--shadow-l); opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s;
+  max-width: calc(100vw - 32px); border-left: 4px solid var(--c-accent);
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+@media (max-width: 640px) {
+  .modal-body { padding: 22px 18px; }
+  .detail-list > div { grid-template-columns: 1fr; gap: 0; }
+
+  /* Таблицы превращаются в карточки */
+  table, thead, tbody, tr, td { display: block; }
+  thead { position: absolute; left: -9999px; }
+  tr { padding: 10px 14px; border-bottom: 1px solid var(--c-line); }
+  tbody tr:last-child { border-bottom: 0; }
+  td { border: 0; padding: 4px 0; }
+  td[data-label]::before { content: attr(data-label) ': '; font-weight: 700; color: var(--c-muted); font-size: .85rem; }
+  td.actions { padding-top: 10px; display: flex; flex-wrap: wrap; gap: 6px; }
+  td.actions .btn + .btn { margin-left: 0; }
+  .modal table, .modal thead, .modal tbody, .modal tr, .modal td { display: revert; }
+  .modal thead { position: static; }
+  .modal tr { padding: 0; border-bottom: 0; }
+  .modal td { border-bottom: 1px solid var(--c-line); padding: 10px 8px; }
+}
+
+/* Вход и кнопка нового мероприятия */
+body.locked > :not(.login-screen):not(script) { display: none; }
+.login-screen { min-height: 100vh; display: grid; place-items: center; padding: 16px; }
+.cal-actions { margin-bottom: 18px; }
+
+</style>
+  <style>
+/*
+ * pages.css — стили, специфичные для отдельных страниц:
+ * главная (баннер, показатели, плитки, шаги), афиша (фильтры), календарь, админ-панель.
+ */
+
+/* ---------- Главная: баннер ---------- */
+.hero {
+  color: #fff; padding: 56px 0 60px;
+  background:
+    radial-gradient(900px 400px at 90% 0%, rgba(228, 198, 119, .25), transparent 60%),
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, .025) 0 2px, transparent 2px 14px),
+    linear-gradient(135deg, var(--c-primary-dark), var(--c-primary) 65%, var(--c-primary-light));
+}
+.hero-inner { display: grid; grid-template-columns: 1.5fr 1fr; gap: 48px; align-items: center; }
+.eyebrow { display: inline-block; font-size: .82rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--c-accent-light); margin-bottom: 14px; }
+.hero h1 { color: #fff; margin-bottom: 16px; }
+.hero-lead { font-size: 1.15rem; color: #d3dcee; max-width: 580px; margin-bottom: 26px; }
+.hero-stats { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.hero-stats li { display: flex; align-items: center; gap: 18px; padding: 16px 20px; border-radius: var(--radius); background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .16); backdrop-filter: blur(2px); }
+.hero-stats b { font-family: var(--font-head); font-size: 2.2rem; line-height: 1; min-width: 56px; color: var(--c-accent-light); }
+.hero-stats span { color: #dfe7f5; }
+
+/* ---------- Главная: факультеты ---------- */
+.faculty-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+.faculty-tile {
+  --accent: var(--c-primary);
+  display: flex; flex-direction: column; gap: 6px; padding: 18px 20px; text-decoration: none; color: var(--c-text);
+  background: var(--c-bg); border: 1px solid var(--c-line); border-left: 5px solid var(--accent); border-radius: var(--radius);
+  transition: transform .15s, box-shadow .15s, background .15s;
+}
+.faculty-tile:hover { transform: translateY(-2px); box-shadow: var(--shadow); background: #fff; color: var(--c-text); }
+.faculty-name { font-family: var(--font-head); font-weight: 700; color: var(--c-primary); line-height: 1.3; }
+.faculty-count { font-size: .88rem; color: var(--c-muted); }
+
+/* ---------- Главная: шаги ---------- */
+.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; counter-reset: s; }
+.steps li { position: relative; background: var(--c-surface); border: 1px solid var(--c-line); border-radius: var(--radius); padding: 26px 22px 22px; box-shadow: var(--shadow-s); }
+.steps h3 { margin-top: 6px; }
+.steps p { color: var(--c-muted); margin: 0; font-size: .96rem; }
+.step-num { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--c-primary); color: var(--c-accent-light); font-family: var(--font-head); font-weight: 700; font-size: 1.15rem; }
+
+/* ---------- Афиша: панель фильтров ---------- */
+.filters { padding: 20px 22px; }
+.filters-row { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 16px; }
+.filters .chips { margin-top: 2px; }
+.filters-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--c-line); }
+.results-count { color: var(--c-muted); font-weight: 700; min-height: 1.5em; margin-bottom: 14px; }
+
+/* ---------- Календарь ---------- */
+.cal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.cal-nav { display: flex; align-items: center; gap: 10px; }
+.cal-title { margin: 0; min-width: 190px; text-align: center; font-size: 1.5rem; }
+
+.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); background: var(--c-surface); border: 1px solid var(--c-line); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow-s); }
+.cal-dow { padding: 10px 8px; text-align: center; font-weight: 700; font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: #fff; background: var(--c-primary); }
+.cal-cell {
+  min-width: 0; min-height: 112px; padding: 7px; display: flex; flex-direction: column; gap: 4px; text-align: left;
+  font: inherit; color: inherit; background: var(--c-surface); border: 0; border-right: 1px solid var(--c-line); border-bottom: 1px solid var(--c-line); cursor: pointer;
+}
+.cal-cell:nth-child(7n) { border-right: 0; }
+.cal-cell.is-out { background: #f8f9fc; cursor: default; }
+.cal-cell:not(.is-out):hover { background: var(--c-primary-tint); }
+.cal-cell.is-selected { box-shadow: inset 0 0 0 2px var(--c-primary-light); background: #f1f5fc; }
+.cal-num { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; font-weight: 700; font-size: .9rem; }
+.cal-cell.is-today .cal-num { background: var(--c-accent); color: #fff; }
+.cal-chip { display: block; width: 100%; padding: 2px 7px; border-radius: 5px; color: #fff; font-size: .74rem; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cal-more { font-size: .74rem; font-weight: 700; color: var(--c-muted); }
+.cal-dots { display: none; gap: 3px; flex-wrap: wrap; }
+.cal-dots i { width: 7px; height: 7px; border-radius: 50%; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 16px 0 22px; font-size: .86rem; color: var(--c-muted); }
+.legend span { display: inline-flex; align-items: center; gap: 7px; }
+
+.day-panel h2 { text-transform: none; }
+.day-panel h2::first-letter { text-transform: uppercase; }
+.day-item {
+  --accent: var(--c-primary);
+  display: flex; align-items: center; gap: 16px; width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer;
+  background: none; border: 0; border-top: 1px solid var(--c-line); border-left: 4px solid var(--accent); padding: 12px 14px; margin-top: -1px;
+}
+.day-item:first-of-type { border-top: 0; }
+.day-item:hover { background: var(--c-primary-tint); }
+.day-item time { font-family: var(--font-head); font-weight: 700; font-size: 1.05rem; color: var(--c-primary); min-width: 56px; }
+.day-item > span { display: flex; flex-direction: column; }
+
+/* ---------- Админ-панель ---------- */
+.my-list { margin-top: 8px; }
+.admin-toolbar { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
+.stats { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 14px; }
+.stat { background: var(--c-surface); border: 1px solid var(--c-line); border-left: 4px solid var(--c-accent); border-radius: var(--radius); padding: 12px 22px; min-width: 160px; box-shadow: var(--shadow-s); }
+.stat b { display: block; font-family: var(--font-head); font-size: 1.9rem; color: var(--c-primary); line-height: 1.1; }
+.stat span { color: var(--c-muted); font-size: .88rem; }
+#form-card { scroll-margin-top: 110px; }
+
+/* ---------- Адаптив ---------- */
+@media (max-width: 900px) {
+  .hero { padding: 40px 0 44px; }
+  .hero-inner { grid-template-columns: 1fr; gap: 30px; }
+  .steps { grid-template-columns: 1fr; }
+  .filters-row { grid-template-columns: 1fr; gap: 0; }
+}
+@media (max-width: 820px) {
+  .cal-cell { min-height: 64px; padding: 4px; align-items: flex-start; }
+  .cal-chip, .cal-more { display: none; }
+  .cal-dots { display: flex; }
+  .cal-dow { padding: 8px 2px; font-size: .7rem; letter-spacing: 0; }
+}
+@media (max-width: 640px) {
+  .cal-title { min-width: 0; font-size: 1.25rem; }
+  .btn-lg { padding: 13px 20px; }
+  .stat { flex: 1 1 140px; }
+}
+
+/* ---------- Бронирование аудиторий ---------- */
+.bk-filters { grid-template-columns: minmax(180px, 260px) 1fr; align-items: end; }
+.bk-filters .legend { margin: 2px 0 6px; }
+.bk-board { background: var(--c-surface); border: 1px solid var(--c-line); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow-s); margin-bottom: 22px; }
+.bk-row { display: grid; grid-template-columns: 250px minmax(0, 1fr); border-bottom: 1px solid var(--c-line); }
+.bk-row:last-child { border-bottom: 0; }
+.bk-room { --accent: var(--c-primary); padding: 12px 16px; border-right: 4px solid var(--accent); background: #fafbfe; }
+.bk-room b { display: block; font-family: var(--font-head); font-size: 1.02rem; color: var(--c-primary); line-height: 1.3; }
+.bk-room span { font-size: .82rem; color: var(--c-muted); }
+.bk-trackwrap { position: relative; padding: 30px 14px 12px; min-width: 0; }
+.bk-hours { position: absolute; top: 6px; left: 14px; right: 14px; display: flex; justify-content: space-between; font-size: .72rem; color: var(--c-muted); pointer-events: none; }
+.bk-track { position: relative; height: 36px; background: #eef1f7; border-radius: 6px; }
+.bk-block { position: absolute; top: 3px; bottom: 3px; border: 0; border-radius: 5px; color: #fff; font: inherit; font-size: .74rem; font-weight: 700; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; cursor: pointer; padding: 0 8px; }
+.bk-block:hover { filter: brightness(1.15); }
+.bk-free { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: .8rem; color: #7b8aa6; pointer-events: none; }
+.bk-item { --accent: var(--c-primary); display: flex; align-items: center; gap: 6px 18px; flex-wrap: wrap; width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; background: none; border: 0; border-top: 1px solid var(--c-line); border-left: 4px solid var(--accent); padding: 12px 14px; }
+.bk-item:first-child { border-top: 0; }
+.bk-item:hover { background: var(--c-primary-tint); }
+.bk-item time { font-family: var(--font-head); font-weight: 700; font-size: 1.05rem; color: var(--c-primary); min-width: 106px; }
+.bk-item-main { flex: 1; min-width: 220px; display: flex; flex-direction: column; gap: 2px; }
+
+@media (max-width: 900px) {
+  .bk-filters { grid-template-columns: 1fr; }
+}
+@media (max-width: 820px) {
+  .bk-row { grid-template-columns: 1fr; }
+  .bk-room { border-right: 0; border-left: 4px solid var(--accent); border-bottom: 1px dashed var(--c-line); }
+  .bk-trackwrap { padding: 10px 12px 12px; }
+  .bk-hours { display: none; }
+  .bk-track { height: auto; min-height: 0; background: none; display: flex; flex-direction: column; gap: 6px; }
+  .bk-block { position: static; padding: 8px 10px; }
+  .bk-free { position: static; background: var(--c-ok-tint); color: #134d28; border-radius: 6px; padding: 8px 10px; justify-content: flex-start; }
+}
+
+</style>
+  <style media="print">
+/* print.css — версия для печати: убираем навигацию, кнопки и фильтры. */
+.topbar, .site-header, .site-footer, .nav-toggle, .filters, .btn, .toast, .modal, .cal-head, .skip-link { display: none !important; }
+body { background: #fff; color: #000; font-size: 12pt; }
+.page-head { background: none !important; color: #000; padding: 0 0 10pt; border-bottom: 2pt solid #000; }
+.page-head h1, .page-head p { color: #000; }
+.breadcrumbs { display: none; }
+.event-card, .panel, .table-card, .faculty-tile { box-shadow: none !important; border: 1pt solid #888 !important; break-inside: avoid; }
+.events-grid { grid-template-columns: 1fr 1fr; gap: 10pt; }
+a { color: #000; text-decoration: none; }
+
+/* Бронирование: форма на печать не нужна, блоки — ч/б */
+#bk-form-card { display: none !important; }
+.bk-block { background: #d5d5d5 !important; color: #000 !important; border: 1pt solid #666 !important; }
+
+</style>
 </head>
 <body data-page="calendar" class="locked">
   <a class="skip-link" href="#content">Перейти к содержимому</a>
@@ -61,21 +567,633 @@
   <footer class="site-footer" id="site-footer"></footer>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-  <script src="js/config.js"></script>
-  <script src="js/core/utils.js"></script>
-  <script src="js/data/faculties.js"></script>
-  <script src="js/data/categories.js"></script>
-  <script src="js/data/rooms.js"></script>
-  <script src="js/core/exporter.js"></script>
-  <script src="js/core/store.js"></script>
-  <script src="js/ui/modal.js"></script>
-  <script src="js/ui/toast.js"></script>
-  <script src="js/ui/forms.js"></script>
-  <script src="js/ui/layout.js"></script>
-  <script src="js/ui/event-card.js"></script>
-  <script src="js/ui/filters.js"></script>
-  <script src="js/ui/event-details.js"></script>
-  <script src="js/pages/calendar.js"></script>
-  <script src="js/main.js"></script>
+  <script src="config.js"></script>
+  <script>
+/* Общие вспомогательные функции: даты, экранирование, проверки, события-подписки. */
+(function (P) {
+  'use strict';
+
+  var U = P.utils = {};
+
+  /* --- DOM --- */
+  U.$ = function (sel, root) { return (root || document).querySelector(sel); };
+  U.$$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+
+  // Экранирование: ВСЕ пользовательские данные перед вставкой в HTML проходят через esc()
+  U.esc = function (s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  };
+
+  /* --- Даты (формат хранения: ГГГГ-ММ-ДД) --- */
+  U.pad = function (n) { return (n < 10 ? '0' : '') + n; };
+  U.iso = function (d) { return d.getFullYear() + '-' + U.pad(d.getMonth() + 1) + '-' + U.pad(d.getDate()); };
+  U.parse = function (iso) { var p = iso.split('-'); return new Date(+p[0], +p[1] - 1, +p[2], 12); };
+  U.today = function () { return U.iso(new Date()); };
+  U.addDays = function (n, fromIso) {
+    var d = fromIso ? U.parse(fromIso) : new Date();
+    d.setHours(12, 0, 0, 0);
+    d.setDate(d.getDate() + n);
+    return U.iso(d);
+  };
+  U.fmtLong = function (iso) {
+    return U.parse(iso).toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  };
+  U.fmtShort = function (iso) { return U.parse(iso).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }).replace('.', ''); };
+  U.monthShort = function (iso) { return U.parse(iso).toLocaleDateString('ru-RU', { month: 'short' }).replace('.', ''); };
+  U.monthTitle = function (year, month) {
+    var s = new Date(year, month, 1).toLocaleDateString('ru-RU', { month: 'long', year: 'numeric' }).replace(' г.', '');
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  };
+
+  /* --- Прочее --- */
+  U.uid = function (prefix) { return prefix + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); };
+  U.validEmail = function (s) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s); };
+  U.validPhone = function (s) { return !s || /^[\d\s+()\-]{6,20}$/.test(s); };
+  U.query = function (name) {
+    try { return new URLSearchParams(location.search).get(name); } catch (e) { return null; }
+  };
+  // plural(5, ['мероприятие','мероприятия','мероприятий']) -> 'мероприятий'
+  U.plural = function (n, forms) {
+    var a = Math.abs(n) % 100, b = a % 10;
+    if (a > 10 && a < 20) return forms[2];
+    if (b > 1 && b < 5) return forms[1];
+    if (b === 1) return forms[0];
+    return forms[2];
+  };
+  U.download = function (filename, content, type) {
+    var blob = new Blob([content], { type: type });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  };
+
+  /* --- Простая шина событий: страницы подписываются на 'changed', когда данные изменились --- */
+  var handlers = {};
+  P.bus = {
+    on: function (name, fn) { (handlers[name] = handlers[name] || []).push(fn); },
+    emit: function (name, payload) { (handlers[name] || []).forEach(function (fn) { fn(payload); }); }
+  };
+
+})(window.Portal = window.Portal || {});
+
+</script>
+  <script>
+/* Факультеты. Запись 'all' нужна для общеуниверситетских мероприятий. */
+window.Portal = window.Portal || {};
+Portal.data = Portal.data || {};
+
+Portal.data.faculties = [
+  { id: 'all', name: 'Весь университет', short: 'Университет', color: '#4b5568' },
+  { id: 'ief', name: 'Инженерно-экономический факультет', short: 'Инженерно-экономический', color: '#0e7c6b' },
+  { id: 'ipu', name: 'Историко-юридический факультет', short: 'Историко-юридический', color: '#9a5b13' },
+  { id: 'enp', name: 'Факультет естественных наук и психологии', short: 'Естественных наук и психологии', color: '#3f7d1a' },
+  { id: 'ofp', name: 'Факультет осетинской филологии и ПМНО', short: 'Осетинской филологии и ПМНО', color: '#c2410c' },
+  { id: 'rfj', name: 'Факультет русской филологии, журналистики и иностранных языков', short: 'Русской филологии, журналистики и ин. языков', color: '#a21caf' }
+];
+
+</script>
+  <script>
+/*
+ * Категории мероприятий. Можно добавлять и менять — фильтры подстроятся сами.
+ */
+window.Portal = window.Portal || {};
+Portal.data = Portal.data || {};
+
+Portal.data.categories = [
+  'Лекция',
+  'Конференция',
+  'Мастер-класс',
+  'Спорт',
+  'Культура',
+  'Карьера',
+  'Студенческая жизнь'
+];
+
+</script>
+  <script>
+/* Аудитории. Пункт «Другое» добавляется в форме автоматически. */
+window.Portal = window.Portal || {};
+Portal.data = Portal.data || {};
+
+Portal.data.rooms = [
+  { id: 'r-council', name: 'Зал Ученого Совета',  color: '#14315e' },
+  { id: 'r-k214',    name: 'Конференц-зал №214',  color: '#6d28d9' },
+  { id: 'r-k230',    name: 'Конференц-зал №230',  color: '#0369a1' },
+  { id: 'r-act',     name: 'Актовый зал',         color: '#9a5b13' },
+  { id: 'r-sport',   name: 'Спорткомплекс',       color: '#3f7d1a' }
+];
+
+</script>
+  <script>
+/* Выгрузка: файл календаря (.ics) — добавить событие в личный календарь. */
+(function (P) {
+  'use strict';
+
+  var U = P.utils;
+
+  function icsEscape(s) {
+    return String(s || '').replace(/\\/g, '\\\\').replace(/\r?\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;');
+  }
+  function icsStamp(date, time) {
+    return date.replace(/-/g, '') + 'T' + (time || '00:00').replace(':', '') + '00';
+  }
+
+  P.exporter = {
+    downloadIcs: function (ev) {
+      var lines = [
+        'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//YOGU Events Portal//RU', 'BEGIN:VEVENT',
+        'UID:' + ev.id + '@yogu-events',
+        'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z',
+        'DTSTART:' + icsStamp(ev.date, ev.time),
+        'DTEND:' + icsStamp(ev.date, ev.endTime || ev.time),
+        'SUMMARY:' + icsEscape(ev.title),
+        'LOCATION:' + icsEscape(ev.place),
+        'DESCRIPTION:' + icsEscape(ev.description),
+        'END:VEVENT', 'END:VCALENDAR'
+      ];
+      U.download('event-' + ev.id + '.ics', lines.join('\r\n'), 'text/calendar;charset=utf-8');
+    }
+  };
+
+})(window.Portal = window.Portal || {});
+</script>
+  <script>
+/* Общие данные: таблица events в Supabase. Мероприятие = бронь аудитории. */
+(function (P) {
+  'use strict';
+
+  var D = P.data, U = P.utils, C = P.config.supabase;
+  var db = window.supabase && C.url.indexOf('http') === 0 ? window.supabase.createClient(C.url, C.key) : null;
+  var events = [];
+  var S = P.store = {};
+
+  function fail(error) {
+    if (!error) return;
+    throw new Error(error.code === '23P01' ? 'Аудиторию только что заняли на это время' : 'Нет связи с базой: ' + error.message);
+  }
+
+  S.ready = function () { return !!db; };
+  S.load = function () {
+    return db.from('events').select('*').then(function (r) {
+      fail(r.error);
+      var next = r.data.map(function (e) {
+        e.time = e.time.slice(0, 5); e.endTime = e.endTime.slice(0, 5); return e;
+      });
+      if (JSON.stringify(next) !== JSON.stringify(events)) { events = next; P.bus.emit('changed'); }
+    });
+  };
+  function write(query) {
+    return query.select().then(function (r) {
+      fail(r.error);
+      if (!r.data.length) throw new Error('Запись уже удалена или нет доступа');
+      return S.load();
+    });
+  }
+
+  S.faculties = function () { return D.faculties; };
+  S.faculty = function (id) { return D.faculties.filter(function (f) { return f.id === id; })[0] || D.faculties[0]; };
+  S.hasFaculty = function (id) { return D.faculties.some(function (f) { return f.id === id; }); };
+  S.rooms = function () { return D.rooms; };
+
+  S.byDate = function (a, b) { return (a.date + a.time).localeCompare(b.date + b.time); };
+  S.all = function () { return events.slice(); };
+  S.find = function (id) { return events.filter(function (e) { return e.id === id; })[0]; };
+  S.isPast = function (ev) { return ev.date < U.today(); };
+  S.add = function (data) { return write(db.from('events').insert(data)); };
+  S.update = function (id, data) { return write(db.from('events').update(data).eq('id', id)); };
+  S.remove = function (id) { return write(db.from('events').delete().eq('id', id)); };
+
+  S.findClash = function (data, ignoreId) {
+    function key(e) { return e.roomId === 'other' ? e.place.trim().toLowerCase() : e.roomId; }
+    return events.filter(function (e) {
+      return e.id !== ignoreId && e.date === data.date && key(e) === key(data) && data.time < e.endTime && e.time < data.endTime;
+    })[0];
+  };
+
+  S.session = function () { return db.auth.getSession().then(function (r) { return r.data.session; }); };
+  S.login = function (password) {
+    return db.auth.signInWithPassword({ email: C.email, password: password }).then(function (r) { return !r.error; });
+  };
+  S.logout = function () { return db.auth.signOut(); };
+
+})(window.Portal = window.Portal || {});
+
+</script>
+  <script>
+/* Всплывающее окно (модальное) на базе <dialog>. */
+(function (P) {
+  'use strict';
+
+  var U = P.utils;
+  var dlg = null;
+
+  function ensure() {
+    if (dlg) return dlg;
+    dlg = document.createElement('dialog');
+    dlg.className = 'modal';
+    dlg.setAttribute('aria-labelledby', 'modal-title');
+    dlg.addEventListener('click', function (e) { if (e.target === dlg) P.modal.close(); });
+    dlg.addEventListener('close', function () { dlg.innerHTML = ''; });   // чистим, чтобы старые формы не оставались в DOM
+    document.body.appendChild(dlg);
+    return dlg;
+  }
+
+  P.modal = {
+    el: function () { return ensure(); },
+    open: function (html) {
+      var d = ensure();
+      d.innerHTML = '<div class="modal-body"><button type="button" class="modal-close" aria-label="Закрыть">×</button>' + html + '</div>';
+      U.$('.modal-close', d).addEventListener('click', P.modal.close);
+      if (!d.open) { if (d.showModal) d.showModal(); else d.setAttribute('open', ''); }
+      return d;
+    },
+    close: function () { if (dlg && dlg.open) dlg.close(); }
+  };
+
+})(window.Portal = window.Portal || {});
+
+</script>
+  <script>
+/* Короткие всплывающие уведомления. */
+(function (P) {
+  'use strict';
+
+  var el = null, timer = null;
+
+  P.toast = function (message) {
+    if (!el) {
+      el = document.createElement('div');
+      el.className = 'toast';
+      el.setAttribute('role', 'status');
+      el.setAttribute('aria-live', 'polite');
+      document.body.appendChild(el);
+    }
+    el.textContent = message;
+    el.classList.add('show');
+    clearTimeout(timer);
+    timer = setTimeout(function () { el.classList.remove('show'); }, 3200);
+  };
+
+})(window.Portal = window.Portal || {});
+
+</script>
+  <script>
+/* Проверка форм: подсветка ошибок и автоматическое снятие подсветки при исправлении. */
+(function (P) {
+  'use strict';
+
+  P.forms = {
+    // Показать/скрыть ошибку у поля. Возвращает true, если ошибки нет.
+    setError: function (input, message) {
+      var field = input.closest('.field');
+      field.classList.toggle('invalid', !!message);
+      var box = field.querySelector('.error');
+      if (box) box.textContent = message || '';
+      return !message;
+    },
+    // Перейти к первому полю с ошибкой
+    focusFirstInvalid: function (root) {
+      var bad = root.querySelector('.field.invalid input, .field.invalid select, .field.invalid textarea');
+      if (bad) bad.focus();
+    }
+  };
+
+  function clear(e) {
+    var field = e.target.closest && e.target.closest('.field.invalid');
+    if (!field) return;
+    field.classList.remove('invalid');
+    var box = field.querySelector('.error');
+    if (box) box.textContent = '';
+  }
+  document.addEventListener('input', clear);
+  document.addEventListener('change', clear);
+
+})(window.Portal = window.Portal || {});
+
+</script>
+  <script>
+/* Шапка и подвал сайта. Собираются из настроек config.js — на каждой странице одинаковые. */
+(function (P) {
+  'use strict';
+
+  var C = P.config, U = P.utils;
+
+  function renderHeader(page) {
+    var nav = C.nav.map(function (n) {
+      return '<a href="' + U.esc(n.href) + '"' + (n.id === page ? ' class="active" aria-current="page"' : '') + '>' + U.esc(n.title) + '</a>';
+    }).join('');
+
+    return '' +
+      '<div class="topbar"><div class="container topbar-inner">' +
+        '<span>' + U.esc(C.university.name) + (C.university.city ? ' · ' + U.esc(C.university.city) : '') + '</span>' +
+        (C.university.website ? '<a href="' + U.esc(C.university.website) + '" target="_blank" rel="noopener">Официальный сайт университета</a>' : '') +
+      '</div></div>' +
+      '<header class="site-header"><div class="container header-inner">' +
+        '<a class="brand" href="index.html" aria-label="' + U.esc(C.site.title) + ' — на главную">' +
+          '<img class="brand-logo" src="assets/img/logo.svg" alt="" width="54" height="54">' +
+          '<span class="brand-text"><span class="brand-uni">' + U.esc(C.university.shortName) + '</span>' +
+          '<span class="brand-title">' + U.esc(C.site.title) + '</span></span></a>' +
+        '<button type="button" class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="main-nav"><span class="sr-only">Меню</span><i></i><i></i><i></i></button>' +
+        '<nav class="main-nav" id="main-nav" aria-label="Основное меню">' + nav + '<button type="button" class="btn btn-ghost btn-sm" id="btn-logout">Выйти</button></nav>' +
+      '</div></header>';
+  }
+
+  function renderFooter() {
+    var u = C.university, rows = '';
+    if (u.address) rows += '<li>' + U.esc(u.address) + '</li>';
+    if (u.phone) rows += '<li>Тел.: ' + U.esc(u.phone) + '</li>';
+    if (u.email) rows += '<li><a href="mailto:' + U.esc(u.email) + '">' + U.esc(u.email) + '</a></li>';
+    if (u.website) rows += '<li><a href="' + U.esc(u.website) + '" target="_blank" rel="noopener">' + U.esc(u.website.replace(/^https?:\/\//, '')) + '</a></li>';
+
+    var links = C.nav.map(function (n) { return '<li><a href="' + U.esc(n.href) + '">' + U.esc(n.title) + '</a></li>'; }).join('');
+
+    return '' +
+      '<div class="container footer-grid">' +
+        '<div><h2 class="footer-title">' + U.esc(C.site.title) + '</h2><p>' + U.esc(C.site.description) + '</p></div>' +
+        '<div><h2 class="footer-title">Разделы</h2><ul class="footer-list">' + links + '</ul></div>' +
+        '<div><h2 class="footer-title">Контакты</h2><ul class="footer-list"><li>' + U.esc(u.name) + '</li>' + rows + '</ul></div>' +
+      '</div>' +
+      '<div class="footer-bottom"><div class="container">© ' + new Date().getFullYear() + ' ' + U.esc(u.shortName) + ' · ' + U.esc(C.site.project) + '</div></div>';
+  }
+
+  P.layout = {
+    render: function (page) {
+      var h = U.$('#site-header'), f = U.$('#site-footer');
+      if (h) h.innerHTML = renderHeader(page);
+      if (f) f.innerHTML = renderFooter();
+
+      var out = U.$('#btn-logout');
+      if (out) out.addEventListener('click', function () { P.store.logout().then(function () { location.href = 'index.html'; }); });
+
+      var toggle = U.$('#nav-toggle'), header = U.$('.site-header');
+      if (toggle) toggle.addEventListener('click', function () {
+        var open = header.classList.toggle('nav-open');
+        toggle.setAttribute('aria-expanded', String(open));
+      });
+    }
+  };
+
+})(window.Portal = window.Portal || {});
+
+</script>
+  <script>
+/* Карточка мероприятия. */
+(function (P) {
+  'use strict';
+
+  var U = P.utils, S = P.store;
+  var UI = P.ui = P.ui || {};
+
+  UI.facultyTag = function (id) {
+    var f = S.faculty(id);
+    return '<span class="tag"><span class="dot" style="background:' + f.color + '"></span>' + U.esc(f.short || f.name) + '</span>';
+  };
+
+  UI.timeRange = function (ev) { return U.esc(ev.time) + (ev.endTime ? '–' + U.esc(ev.endTime) : ''); };
+
+  UI.eventCard = function (ev) {
+    var f = S.faculty(ev.faculty), d = U.parse(ev.date);
+    return '<button type="button" class="event-card" data-open="' + U.esc(ev.id) + '" style="--accent:' + f.color + '" aria-label="Открыть: ' + U.esc(ev.title) + '">' +
+      '<span class="event-date"><b>' + d.getDate() + '</b><span>' + U.esc(U.monthShort(ev.date)) + '</span></span>' +
+      '<span class="event-main"><span class="event-title">' + U.esc(ev.title) + '</span>' +
+      '<span class="event-meta">' + UI.timeRange(ev) + ' · ' + U.esc(ev.place) + '</span>' +
+      '<span class="tags">' + UI.facultyTag(ev.faculty) + '<span class="tag">' + U.esc(ev.category) + '</span>' +
+      (S.isPast(ev) ? '<span class="tag tag-muted">Завершено</span>' : '') + '</span></span></button>';
+  };
+
+  // Делегирование клика: любой элемент с data-open="id" внутри container открывает карточку события
+  UI.bindOpen = function (container) {
+    container.addEventListener('click', function (e) {
+      var el = e.target.closest('[data-open]');
+      if (el) UI.openEvent(el.getAttribute('data-open'));
+    });
+  };
+
+})(window.Portal = window.Portal || {});
+</script>
+  <script>
+/* Кнопки-«чипсы» выбора факультета (используются в афише и календаре). */
+(function (P) {
+  'use strict';
+
+  var U = P.utils, S = P.store;
+  var UI = P.ui = P.ui || {};
+
+  // container — элемент; current — выбранный id; onChange(id) — вызывается при выборе
+  UI.facultyChips = function (container, current, onChange) {
+    container.innerHTML = S.faculties().map(function (f) {
+      return '<button type="button" class="chip" data-fac="' + U.esc(f.id) + '" aria-pressed="' + (f.id === current) + '">' +
+        (f.id === 'all' ? '' : '<span class="dot" style="background:' + f.color + '"></span>') +
+        U.esc(f.id === 'all' ? f.name : (f.short || f.name)) + '</button>';
+    }).join('');
+
+    container.onclick = function (e) {
+      var b = e.target.closest('[data-fac]');
+      if (!b) return;
+      var id = b.getAttribute('data-fac');
+      U.$$('[data-fac]', container).forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      onChange(id);
+    };
+  };
+
+  // Подходит ли мероприятие под выбранный факультет (общеуниверситетские видны всем)
+  UI.matchesFaculty = function (ev, facultyId) {
+    return facultyId === 'all' || ev.faculty === facultyId || ev.faculty === 'all';
+  };
+
+})(window.Portal = window.Portal || {});
+
+</script>
+  <script>
+/* Окно мероприятия: подробности и добавление в свой календарь (.ics). Регистрации нет. */
+(function (P) {
+  'use strict';
+
+  var U = P.utils, S = P.store;
+  var UI = P.ui = P.ui || {};
+
+  UI.openEvent = function (id) {
+    var ev = S.find(id);
+    if (!ev) return;
+    var f = S.faculty(ev.faculty);
+
+    P.modal.open(
+      '<h2 id="modal-title" class="modal-title">' + U.esc(ev.title) + '</h2>' +
+      '<div class="tags">' + UI.facultyTag(ev.faculty) + '<span class="tag">' + U.esc(ev.category) + '</span>' +
+      (S.isPast(ev) ? '<span class="tag tag-muted">Завершено</span>' : '') + '</div>' +
+      '<dl class="detail-list">' +
+        '<div><dt>Дата</dt><dd>' + U.esc(U.fmtLong(ev.date)) + '</dd></div>' +
+        '<div><dt>Время</dt><dd>' + UI.timeRange(ev).replace('–', ' – ') + '</dd></div>' +
+        '<div><dt>Место</dt><dd>' + U.esc(ev.place) + '</dd></div>' +
+        '<div><dt>Организатор</dt><dd>' + U.esc(ev.organizer || '—') + '</dd></div>' +
+        '<div><dt>Факультет</dt><dd>' + U.esc(f.name) + '</dd></div>' +
+      '</dl>' +
+      (ev.description ? '<p>' + U.esc(ev.description) + '</p>' : '') +
+      '<div class="btn-row"><button type="button" class="btn btn-primary btn-sm" id="btn-ics">Добавить в календарь (.ics)</button></div>'
+    );
+
+    U.$('#btn-ics').addEventListener('click', function () {
+      P.exporter.downloadIcs(ev);
+      P.toast('Файл календаря скачан');
+    });
+  };
+
+})(window.Portal = window.Portal || {});
+</script>
+  <script>
+/* Календарь: месячная сетка, список событий выбранного дня, фильтр по факультету. */
+(function (P) {
+  'use strict';
+
+  var U = P.utils, S = P.store, UI = P.ui;
+  P.pages = P.pages || {};
+
+  var now = new Date();
+  var cal = { y: now.getFullYear(), m: now.getMonth(), fac: 'all', sel: U.today() };
+
+  function eventsOn(iso) {
+    return S.all().filter(function (e) { return e.date === iso && UI.matchesFaculty(e, cal.fac); }).sort(S.byDate);
+  }
+
+  function renderGrid() {
+    var first = new Date(cal.y, cal.m, 1);
+    var offset = (first.getDay() + 6) % 7;                 // неделя начинается с понедельника
+    var days = new Date(cal.y, cal.m + 1, 0).getDate();
+    var title = U.monthTitle(cal.y, cal.m);
+    var today = U.today();
+    var html = '';
+
+    ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'].forEach(function (n) { html += '<div class="cal-dow">' + n + '</div>'; });
+    for (var i = 0; i < offset; i++) html += '<div class="cal-cell is-out" aria-hidden="true"></div>';
+
+    for (var d = 1; d <= days; d++) {
+      var iso = cal.y + '-' + U.pad(cal.m + 1) + '-' + U.pad(d);
+      var evs = eventsOn(iso);
+      var chips = evs.slice(0, 2).map(function (e) {
+        return '<span class="cal-chip" style="background:' + S.faculty(e.faculty).color + '" title="' + U.esc(e.title) + '">' + U.esc(e.time) + ' ' + U.esc(e.title) + '</span>';
+      }).join('');
+      var more = evs.length > 2 ? '<span class="cal-more">ещё ' + (evs.length - 2) + '</span>' : '';
+      var dots = '<span class="cal-dots">' + evs.map(function (e) { return '<i style="background:' + S.faculty(e.faculty).color + '"></i>'; }).join('') + '</span>';
+
+      html += '<button type="button" class="cal-cell' + (iso === today ? ' is-today' : '') + (iso === cal.sel ? ' is-selected' : '') + '" data-day="' + iso + '" ' +
+        'aria-label="' + d + ' ' + U.esc(title) + ', мероприятий: ' + evs.length + '"><span class="cal-num">' + d + '</span>' + chips + more + dots + '</button>';
+    }
+
+    U.$('#cal-title').textContent = title;
+    U.$('#cal-grid').innerHTML = html;
+  }
+
+  function renderDay() {
+    var evs = eventsOn(cal.sel);
+    U.$('#day-title').textContent = U.fmtLong(cal.sel);
+    U.$('#day-events').innerHTML = evs.length ? evs.map(function (e) {
+      var f = S.faculty(e.faculty);
+      return '<button type="button" class="day-item" data-open="' + U.esc(e.id) + '" style="--accent:' + f.color + '">' +
+        '<time>' + U.esc(e.time) + '</time>' +
+        '<span><strong>' + U.esc(e.title) + '</strong>' +
+        '<span class="muted">' + U.esc(f.name) + ' · ' + U.esc(e.place) + '</span></span></button>';
+    }).join('') : '<p class="muted">В этот день мероприятий нет.</p>';
+  }
+
+  function renderUpcoming() {
+    var list = S.all().filter(function (e) { return !S.isPast(e); }).sort(S.byDate).slice(0, 3);
+    U.$('#home-upcoming').innerHTML = list.length ? list.map(UI.eventCard).join('') : '<p class="muted">Предстоящих мероприятий пока нет.</p>';
+  }
+
+  function renderAll() { renderGrid(); renderDay(); renderUpcoming(); }
+
+  function shift(delta) {
+    cal.m += delta;
+    if (cal.m < 0) { cal.m = 11; cal.y--; }
+    if (cal.m > 11) { cal.m = 0; cal.y++; }
+    renderGrid();
+  }
+
+  P.pages.calendar = {
+    init: function () {
+      var fromUrl = U.query('fac');                 // переход с главной по факультету
+      if (fromUrl && S.hasFaculty(fromUrl)) cal.fac = fromUrl;
+      UI.facultyChips(U.$('#faculty-chips'), cal.fac, function (id) { cal.fac = id; renderAll(); });
+
+      U.$('#cal-legend').innerHTML = S.faculties().map(function (f) {
+        return '<span><i class="dot" style="background:' + f.color + '"></i>' + U.esc(f.short || f.name) + '</span>';
+      }).join('');
+
+      U.$('#cal-prev').addEventListener('click', function () { shift(-1); });
+      U.$('#cal-next').addEventListener('click', function () { shift(1); });
+      U.$('#cal-today').addEventListener('click', function () {
+        var n = new Date(); cal.y = n.getFullYear(); cal.m = n.getMonth(); cal.sel = U.today(); renderAll();
+      });
+      U.$('#cal-grid').addEventListener('click', function (e) {
+        var cell = e.target.closest('[data-day]');
+        if (!cell) return;
+        cal.sel = cell.getAttribute('data-day');
+        U.$$('.cal-cell', U.$('#cal-grid')).forEach(function (c) { c.classList.toggle('is-selected', c === cell); });
+        renderDay();
+      });
+
+      UI.bindOpen(U.$('#day-events'));
+      UI.bindOpen(U.$('#home-upcoming'));
+      U.$('#btn-new').addEventListener('click', function () { this.href = 'new.html?date=' + cal.sel; });
+      P.bus.on('changed', renderAll);
+      renderAll();
+    }
+  };
+
+})(window.Portal = window.Portal || {});
+
+</script>
+  <script>
+/* Точка входа: сначала пароль, затем шапка, подвал и скрипт страницы. */
+(function (P) {
+  'use strict';
+
+  P.pages = P.pages || {};
+
+  function refresh() { P.store.load().catch(function (e) { P.toast(e.message); }); }
+
+  function start() {
+    var page = document.body.getAttribute('data-page');
+    document.body.classList.remove('locked');
+    P.layout.render(page);
+    if (P.pages[page] && P.pages[page].init) P.pages[page].init();
+    refresh();
+    setInterval(refresh, 30000);                 // чужие изменения — раз в 30 секунд
+    window.addEventListener('focus', refresh);
+  }
+
+  function showLogin() {
+    var box = document.createElement('section');
+    box.className = 'login-screen';
+    box.innerHTML = '<form class="panel form-narrow" novalidate><h1>' + P.utils.esc(P.config.site.title) + '</h1>' +
+      '<p>' + P.utils.esc(P.config.university.shortName) + '</p>' +
+      '<div class="field"><label for="pw">Пароль</label><input id="pw" type="password" autocomplete="current-password"><div class="error"></div></div>' +
+      '<button class="btn btn-primary" type="submit">Войти</button></form>';
+    document.body.appendChild(box);
+    var pw = box.querySelector('input');
+    box.querySelector('form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      P.store.login(pw.value).then(function (ok) {
+        if (!ok) { P.forms.setError(pw, 'Не удалось войти: проверьте пароль и интернет'); return; }
+        box.remove();
+        start();
+      });
+    });
+    pw.focus();
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    if (!P.store.ready()) { document.body.textContent = 'База не подключена: заполните js/config.js (см. README.md).'; document.body.className = ''; return; }
+    P.store.session().then(function (session) { if (session) start(); else showLogin(); });
+  });
+
+})(window.Portal = window.Portal || {});
+
+</script>
 </body>
 </html>
