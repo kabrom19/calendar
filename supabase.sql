@@ -25,5 +25,5 @@ alter table public.events enable row level security;
 grant select, insert, update, delete on public.events to authenticated;
 
 create policy "only team" on public.events for all to authenticated
-  using ((auth.jwt() ->> 'email') = rkabulov17@gmail.com')
-  with check ((auth.jwt() ->> 'email') = rkabulov17@gmail.com');
+  using ((auth.jwt() ->> 'email') = 'rkabulov17@gmail.com')
+  with check ((auth.jwt() ->> 'email') = 'rkabulov17@gmail.com');
