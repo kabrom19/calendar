@@ -28,8 +28,8 @@ Portal.config = {
 
   // Общая база (Supabase). Пароль здесь НЕ хранится.
   supabase: {
-    url: 'https://rilltifvmvztlvrofzpt.supabase.co',
-    key: 'sb_publishable_TXYbu8miDo5dKl_qih2TBA_ruA_kb5H',          // только anon / publishable, НИКОГДА не service_role
+    url: 'ВСТАВЬТЕ_PROJECT_URL',
+    key: 'ВСТАВЬТЕ_ANON_KEY',          // только anon / publishable, НИКОГДА не service_role
     email: 'team@example.com'          // общий пользователь группы
   },
 
