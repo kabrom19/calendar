@@ -28,9 +28,9 @@ Portal.config = {
 
   // Общая база (Supabase). Пароль здесь НЕ хранится.
   supabase: {
-    url: 'ВСТАВЬТЕ_PROJECT_URL',
-    key: 'ВСТАВЬТЕ_ANON_KEY',          // только anon / publishable, НИКОГДА не service_role
-    email: 'team@example.com'          // общий пользователь группы
+    url: 'https://rilltifvmvztlvrofzpt.supabase.co',
+    key: 'sb_publishable_TXYbu8miDo5dKl_qih2TBA_ruA_kb5H',          // только anon / publishable, НИКОГДА не service_role
+    email: 'rkabulov17@gmail.com'          // общий пользователь группы
   },
 
   // Бронирование аудиторий: границы рабочего дня (шкала занятости строится от dayStart до dayEnd)
