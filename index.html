@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Портал мероприятий — ЮОГУ им. А.А. Тибилова</title>
+  <meta name="description" content="Календарь мероприятий университета по месяцам с фильтром по факультетам.">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&family=PT+Serif:wght@400;700&display=swap">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <link rel="stylesheet" href="css/print.css" media="print">
+</head>
+<body data-page="calendar" class="locked">
+  <a class="skip-link" href="#content">Перейти к содержимому</a>
+  <div id="site-header"></div>
+
+  <section class="page-head">
+    <div class="container">
+      <h1>Календарь мероприятий</h1>
+      <p>Выберите день, чтобы увидеть список событий. Цвет отмечает факультет.</p>
+    </div>
+  </section>
+
+  <main id="content" class="container section" tabindex="-1">
+
+    <div class="btn-row cal-actions"><a class="btn btn-primary btn-lg" id="btn-new" href="new.html">+ Новое мероприятие</a></div>
+
+    <section class="panel filters" aria-label="Фильтр по факультету">
+      <div class="chips" id="faculty-chips" role="group" aria-label="Факультеты"></div>
+    </section>
+
+    <div class="cal-head">
+      <div class="cal-nav">
+        <button type="button" class="btn btn-ghost btn-sm" id="cal-prev" aria-label="Предыдущий месяц">←</button>
+        <h2 class="cal-title" id="cal-title" aria-live="polite"></h2>
+        <button type="button" class="btn btn-ghost btn-sm" id="cal-next" aria-label="Следующий месяц">→</button>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm" id="cal-today">Сегодня</button>
+    </div>
+
+    <div class="cal-grid" id="cal-grid"></div>
+    <div class="legend" id="cal-legend"></div>
+
+    <section class="panel day-panel" aria-live="polite">
+      <h2 id="day-title"></h2>
+      <div id="day-events"></div>
+    </section>
+
+    <section aria-label="Ближайшие мероприятия">
+      <div class="section-head"><h2>Ближайшие мероприятия</h2></div>
+      <div class="events-grid" id="home-upcoming"></div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer" id="site-footer"></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/core/utils.js"></script>
+  <script src="js/data/faculties.js"></script>
+  <script src="js/data/categories.js"></script>
+  <script src="js/data/rooms.js"></script>
+  <script src="js/core/exporter.js"></script>
+  <script src="js/core/store.js"></script>
+  <script src="js/ui/modal.js"></script>
+  <script src="js/ui/toast.js"></script>
+  <script src="js/ui/forms.js"></script>
+  <script src="js/ui/layout.js"></script>
+  <script src="js/ui/event-card.js"></script>
+  <script src="js/ui/filters.js"></script>
+  <script src="js/ui/event-details.js"></script>
+  <script src="js/pages/calendar.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

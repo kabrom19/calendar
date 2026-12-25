@@ -1,0 +1,82 @@
+/*
+ * base.css — дизайн-токены (цвета, шрифты, отступы), сброс стилей, типографика.
+ *
+ * ЧТОБЫ ПОМЕНЯТЬ ЦВЕТА ВСЕГО САЙТА, отредактируйте переменные в блоке :root ниже.
+ * Если у университета есть фирменные цвета (брендбук), подставьте их сюда.
+ */
+:root {
+  /* Основной цвет (шапка, кнопки, заголовки) */
+  --c-primary: #14315e;
+  --c-primary-dark: #0c2147;
+  --c-primary-light: #24508f;
+  --c-primary-tint: #e8edf6;
+
+  /* Акцентный цвет (золотой): подчёркивания, главная кнопка на тёмном фоне */
+  --c-accent: #b8892a;
+  --c-accent-dark: #8c6717;
+  --c-accent-light: #e4c677;
+  --c-accent-tint: #f8f1de;
+
+  /* Нейтральные */
+  --c-bg: #f4f5f8;
+  --c-surface: #ffffff;
+  --c-text: #1a2233;
+  --c-muted: #566074;
+  --c-line: #dbe0ea;
+
+  /* Состояния */
+  --c-ok: #1c7c3e;      --c-ok-tint: #e6f4ea;
+  --c-warn: #8a5300;    --c-warn-tint: #fff3dc;
+  --c-danger: #b3261e;  --c-danger-tint: #fdecea;
+
+  /* Шрифты: заголовки с засечками (академический стиль), текст — без засечек */
+  --font-body: 'PT Sans', 'Segoe UI', system-ui, -apple-system, Arial, sans-serif;
+  --font-head: 'PT Serif', Georgia, 'Times New Roman', serif;
+
+  /* Скругления и тени */
+  --radius-s: 6px;
+  --radius: 10px;
+  --radius-l: 16px;
+  --shadow-s: 0 1px 2px rgba(15, 30, 60, .06);
+  --shadow: 0 1px 3px rgba(15, 30, 60, .07), 0 8px 24px rgba(15, 30, 60, .07);
+  --shadow-l: 0 2px 4px rgba(15, 30, 60, .08), 0 16px 40px rgba(15, 30, 60, .14);
+
+  --container: 1200px;
+  --gutter: 20px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-body);
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--c-text);
+  background: var(--c-bg);
+}
+main { flex: 1; outline: none; }
+
+h1, h2, h3, h4 { font-family: var(--font-head); font-weight: 700; line-height: 1.25; color: var(--c-primary); margin: 0 0 .5em; }
+h1 { font-size: clamp(1.8rem, 1.2rem + 2.4vw, 2.7rem); }
+h2 { font-size: clamp(1.35rem, 1.1rem + 1vw, 1.8rem); }
+h3 { font-size: 1.15rem; }
+p { margin: 0 0 .8em; }
+a { color: var(--c-primary-light); }
+a:hover { color: var(--c-primary); }
+img, svg { max-width: 100%; }
+code { font-size: .9em; background: var(--c-primary-tint); padding: 1px 6px; border-radius: 4px; }
+
+:focus-visible { outline: 3px solid #6f9bff; outline-offset: 2px; border-radius: 4px; }
+
+.container { width: 100%; max-width: var(--container); margin: 0 auto; padding-left: var(--gutter); padding-right: var(--gutter); }
+.muted { color: var(--c-muted); }
+.hint { color: var(--c-muted); font-size: .88rem; margin: 14px 0 0; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.skip-link { position: absolute; left: -999px; top: 8px; background: #000; color: #fff; padding: 8px 14px; border-radius: var(--radius-s); z-index: 1000; }
+.skip-link:focus { left: 8px; color: #fff; }
+[hidden] { display: none !important; }

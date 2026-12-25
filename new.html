@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Новое мероприятие — ЮОГУ им. А.А. Тибилова</title>
+  <meta name="description" content="Новое мероприятие и бронирование аудитории.">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&family=PT+Serif:wght@400;700&display=swap">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <link rel="stylesheet" href="css/print.css" media="print">
+</head>
+<body data-page="new" class="locked">
+  <a class="skip-link" href="#content">Перейти к содержимому</a>
+  <div id="site-header"></div>
+
+  <section class="page-head">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Навигация по сайту"><a href="index.html">Календарь</a><span aria-current="page">Новое мероприятие</span></nav>
+      <h1>Новое мероприятие</h1>
+      <p>Заполните форму: аудитория будет забронирована на указанное время.</p>
+    </div>
+  </section>
+
+  <main id="content" class="container section" tabindex="-1">
+
+    <section class="panel" id="form-card">
+      <h2 id="form-title">Новое мероприятие</h2>
+      <form id="ev-form" novalidate>
+        <div class="field"><label for="n-title">Название *</label><input id="n-title" type="text" maxlength="140"><div class="error"></div></div>
+        <div class="grid-3">
+          <div class="field"><label for="n-date">Дата *</label><input id="n-date" type="date" ><div class="error"></div></div>
+          <div class="field"><label for="n-time">Начало *</label><input id="n-time" type="time" ><div class="error"></div></div>
+          <div class="field"><label for="n-end">Окончание *</label><input id="n-end" type="time" ><div class="error"></div></div>
+        </div>
+        <div class="field"><label for="n-room">Аудитория *</label><select id="n-room"></select><div class="error"></div></div>
+        <div id="other-wrap" hidden><div class="field"><label for="n-other">Название другой аудитории *</label><input id="n-other" type="text" maxlength="120"><div class="error"></div></div></div>
+        <div class="grid-2">
+          <div class="field"><label for="n-fac">Факультет *</label><select id="n-fac"></select><div class="error"></div></div>
+          <div class="field"><label for="n-cat">Категория *</label><select id="n-cat"></select><div class="error"></div></div>
+        </div>
+        <div class="grid-2">
+          <div class="field"><label for="n-org">Кто бронирует (ФИО или кафедра) *</label><input id="n-org" type="text" maxlength="120"><div class="error"></div></div>
+          <div class="field"><label for="n-contact">Контакт (телефон или e-mail)</label><input id="n-contact" type="text" maxlength="100"><div class="error"></div></div>
+        </div>
+        <div class="field"><label for="n-desc">Описание</label><textarea id="n-desc" maxlength="1500"></textarea><div class="error"></div></div>
+        <div class="btn-row">
+          <button class="btn btn-primary" type="submit" id="form-submit">Сохранить мероприятие</button>
+          <button class="btn btn-ghost" type="button" id="form-cancel" hidden>Отменить редактирование</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel filters" aria-label="Занятость аудиторий">
+      <h2>Занятость аудиторий</h2>
+      <div class="field"><label for="bk-date">День</label><input id="bk-date" type="date"></div>
+    </section>
+    <div class="bk-board" id="bk-board" aria-live="polite"></div>
+
+    <div class="section-head" style="margin-top:34px"><h2>Все мероприятия</h2></div>
+    <section class="table-card">
+      <div class="table-wrap"><table>
+        <thead><tr><th>Мероприятие</th><th>Дата</th><th>Факультет</th><th><span class="sr-only">Действия</span></th></tr></thead>
+        <tbody id="admin-table-body"></tbody>
+      </table></div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer" id="site-footer"></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/core/utils.js"></script>
+  <script src="js/data/faculties.js"></script>
+  <script src="js/data/categories.js"></script>
+  <script src="js/data/rooms.js"></script>
+  <script src="js/core/exporter.js"></script>
+  <script src="js/core/store.js"></script>
+  <script src="js/ui/modal.js"></script>
+  <script src="js/ui/toast.js"></script>
+  <script src="js/ui/forms.js"></script>
+  <script src="js/ui/layout.js"></script>
+  <script src="js/ui/event-card.js"></script>
+  <script src="js/pages/new.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

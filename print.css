@@ -1,0 +1,13 @@
+/* print.css — версия для печати: убираем навигацию, кнопки и фильтры. */
+.topbar, .site-header, .site-footer, .nav-toggle, .filters, .btn, .toast, .modal, .cal-head, .skip-link { display: none !important; }
+body { background: #fff; color: #000; font-size: 12pt; }
+.page-head { background: none !important; color: #000; padding: 0 0 10pt; border-bottom: 2pt solid #000; }
+.page-head h1, .page-head p { color: #000; }
+.breadcrumbs { display: none; }
+.event-card, .panel, .table-card, .faculty-tile { box-shadow: none !important; border: 1pt solid #888 !important; break-inside: avoid; }
+.events-grid { grid-template-columns: 1fr 1fr; gap: 10pt; }
+a { color: #000; text-decoration: none; }
+
+/* Бронирование: форма на печать не нужна, блоки — ч/б */
+#bk-form-card { display: none !important; }
+.bk-block { background: #d5d5d5 !important; color: #000 !important; border: 1pt solid #666 !important; }
